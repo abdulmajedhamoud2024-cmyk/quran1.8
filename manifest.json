@@ -1,0 +1,27 @@
+{
+  "name": "حاسبة الآيات والصفحات العكسية",
+  "short_name": "حاسبة الآيات",
+  "description": "حاسبة قرآنية عكسية تبدأ من الناس وتنتهي بالفاتحة مع حساب دقيق للصفحات دون تكرار وتعمل دون اتصال.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "lang": "ar",
+  "dir": "rtl",
+  "background_color": "#f2f7f6",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

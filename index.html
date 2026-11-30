@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>حاسبة الآيات والصفحات العكسية — تطبيق قرآني متكامل (PWA)</title>
+  <meta name="description" content="حاسبة قرآنية عكسية تبدأ من الناس وتنتهي بالفاتحة مع حساب دقيق لعدد الصفحات الفعلية دون تكرار الصفحات المشتركة بين السور القصيرة، قابلة للتثبيت وتعمل دون اتصال." />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="حاسبة الآيات" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    :root {
+      --bg: #f2f7f6;
+      --surface: #ffffff;
+      --surface-soft: #e6f2ef;
+      --text: #102a27;
+      --muted: #496863;
+      --primary: #0f766e;
+      --primary-dark: #0a544e;
+      --accent: #b45309;
+      --accent-soft: #fef3c7;
+      --border: #cde0dc;
+      --shadow: 0 8px 24px rgba(16, 42, 39, 0.08);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100dvh;
+    }
+
+    .app-header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 4px 16px rgba(15, 118, 110, 0.25);
+    }
+
+    .header-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      opacity: 0.92;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-pill {
+      font-size: 0.76rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      white-space: nowrap;
+    }
+
+    .status-pill.offline {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: #fde68a;
+      font-weight: 700;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-install {
+      background: #ffffff;
+      color: var(--primary-dark);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+
+    .btn-install[hidden] {
+      display: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-soft {
+      background: var(--surface-soft);
+      color: var(--primary-dark);
+      border: 1px solid var(--border);
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 16px 14px 52px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .ios-hint {
+      font-size: 0.85rem;
+      color: var(--text);
+      background: var(--accent-soft);
+      border: 1px solid #fde68a;
+      border-radius: 12px;
+      padding: 10px 14px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--surface);
+      padding: 6px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 10px 8px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .card[hidden] {
+      display: none;
+    }
+
+    .card-title {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .field select,
+    .field input {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: #fbfdfc;
+    }
+
+    .field select:focus,
+    .field input:focus {
+      outline: 2px solid rgba(15, 118, 110, 0.22);
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .result-box {
+      margin-top: 16px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .metric {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .metric .label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: block;
+    }
+
+    .metric .val {
+      font-size: 1.32rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-top: 2px;
+      display: block;
+    }
+
+    .summary-line {
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .breakdown-box {
+      margin-top: 12px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.86rem;
+      color: var(--text);
+    }
+
+    .sum-formula {
+      background: var(--surface-soft);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-top: 6px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      word-break: break-word;
+    }
+
+    .breakdown-box ul {
+      margin: 8px 0 0;
+      padding-right: 18px;
+      color: var(--muted);
+    }
+
+    .error-msg {
+      color: #b91c1c;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-top: 12px;
+    }
+
+    .saved-list {
+      list-style: none;
+      margin: 12px 0 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .saved-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: #fbfdfc;
+      font-size: 0.9rem;
+    }
+
+    .btn-del {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 18px 10px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <h1>حاسبة الآيات والصفحات العكسية</h1>
+        <p>من الناس (114) إلى الفاتحة (1) — حساب دقيق لعدد الصفحات دون تكرار (PWA)</p>
+      </div>
+      <div class="header-actions">
+        <span id="netStatus" class="status-pill">متصل</span>
+        <button id="installBtn" class="btn btn-install" type="button" hidden>تثبيت التطبيق</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="iosHint" class="ios-hint" hidden>
+      لتثبيت التطبيق على آيفون (Safari): اضغط على زر <strong>المشاركة</strong> ثم اختر <strong>إضافة إلى الشاشة الرئيسية</strong>.
+    </div>
+
+    <nav class="tabs" aria-label="أوضاع الحاسبة">
+      <button id="tabReverseRange" class="tab-btn active" type="button">حساب عكسي (الناس ← الفاتحة)</button>
+      <button id="tabPagesSum" class="tab-btn" type="button">حساب نطاق الصفحات</button>
+      <button id="tabReverseWird" class="tab-btn" type="button">ورد الختمة العكسي</button>
+    </nav>
+
+    <!-- 1) الحساب العكسي من سورة/آية إلى سورة/آية (من الناس نحو الفاتحة) -->
+    <section id="secReverseRange" class="card" aria-label="حساب نطاق الآيات العكسي">
+      <h2 class="card-title">حساب الآيات والصفحات بشكل عكسي (من الناس إلى الفاتحة)</h2>
+      <div class="grid-2">
+        <div class="field">
+          <label for="fromSurahRev">من سورة (يبدأ من الناس 114)</label>
+          <select id="fromSurahRev"></select>
+        </div>
+        <div class="field">
+          <label id="fromAyahRevLabel" for="fromAyahRev">من آية</label>
+          <input id="fromAyahRev" type="number" min="1" value="1" />
+        </div>
+        <div class="field">
+          <label for="toSurahRev">إلى سورة (ينتهي عند الفاتحة 1)</label>
+          <select id="toSurahRev"></select>
+        </div>
+        <div class="field">
+          <label id="toAyahRevLabel" for="toAyahRev">إلى آية</label>
+          <input id="toAyahRev" type="number" min="1" value="7" />
+        </div>
+      </div>
+
+      <div class="actions-row">
+        <button id="calcRevBtn" class="btn btn-primary" type="button">احسب عكسياً</button>
+        <button id="presetNasMulkBtn" class="btn btn-soft" type="button">مثال: الناس ← الملك</button>
+        <button id="presetRumAnkabutBtn" class="btn btn-soft" type="button">مثال: الروم 33 ← العنكبوت 67</button>
+        <button id="saveRevBtn" class="btn btn-soft" type="button">حفظ في السجل</button>
+      </div>
+
+      <div id="revError" class="error-msg" hidden></div>
+
+      <div id="revResult" class="result-box" hidden>
+        <div id="revSummary" class="summary-line"></div>
+        <div class="result-grid">
+          <div class="metric">
+            <span class="label">إجمالي الآيات (عكسياً)</span>
+            <span id="resRevAyahs" class="val">0</span>
+          </div>
+          <div class="metric">
+            <span class="label">عدد الصفحات الفعلي</span>
+            <span id="resRevPages" class="val">0</span>
+          </div>
+          <div class="metric">
+            <span class="label">عدد السور المشمولة</span>
+            <span id="resRevSurahs" class="val">0</span>
+          </div>
+          <div class="metric">
+            <span class="label">الأجزاء المشمولة</span>
+            <span id="resRevJuz" class="val">—</span>
+          </div>
+        </div>
+        <div id="revBreakdown" class="breakdown-box"></div>
+      </div>
+    </section>
+
+    <!-- 2) حساب نطاق الصفحات والأجزاء والآيات -->
+    <section id="secPagesSum" class="card" aria-label="حساب نطاق الصفحات" hidden>
+      <h2 class="card-title">حساب الصفحات والأجزاء والآيات في المصحف (1 – 604)</h2>
+      <div class="grid-2">
+        <div class="field">
+          <label for="pageStartInput">من صفحة</label>
+          <input id="pageStartInput" type="number" min="1" max="604" value="562" />
+        </div>
+        <div class="field">
+          <label for="pageEndInput">إلى صفحة</label>
+          <input id="pageEndInput" type="number" min="1" max="604" value="604" />
+        </div>
+      </div>
+
+      <div class="actions-row">
+        <button id="calcPagesSumBtn" class="btn btn-primary" type="button">احسب الصفحات</button>
+      </div>
+
+      <div id="pagesSumError" class="error-msg" hidden></div>
+
+      <div id="pagesSumResult" class="result-box" hidden>
+        <div id="pagesSumSummary" class="summary-line"></div>
+        <div class="result-grid">
+          <div class="metric">
+            <span class="label">إجمالي الصفحات</span>
+            <span id="resSumPages" class="val">0</span>
+          </div>
+          <div class="metric">
+            <span class="label">عدد الأجزاء التقريبي</span>
+            <span id="resSumJuz" class="val">0</span>
+          </div>
+          <div class="metric">
+            <span class="label">الآيات التقديرية</span>
+            <span id="resSumAyahs" class="val">0</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3) ورد الختمة العكسي (من الناس إلى الفاتحة) -->
+    <section id="secReverseWird" class="card" aria-label="ورد الختمة العكسي" hidden>
+      <h2 class="card-title">خطة الورد اليومي العكسي (من الناس إلى الفاتحة)</h2>
+      <div class="grid-2">
+        <div class="field">
+          <label for="revDaysInput">عدد الأيام المطلوبة للختم العكسي</label>
+          <input id="revDaysInput" type="number" min="1" max="3650" value="30" />
+        </div>
+        <div class="field">
+          <label for="revStartSurah">البداية من سورة (الافتراضي: الناس 114)</label>
+          <select id="revStartSurah"></select>
+        </div>
+      </div>
+
+      <div class="actions-row">
+        <button id="calcRevWirdBtn" class="btn btn-primary" type="button">احسب الورد العكسي</button>
+      </div>
+
+      <div id="revWirdError" class="error-msg" hidden></div>
+
+      <div id="revWirdResult" class="result-box" hidden>
+        <div id="revWirdSummary" class="summary-line"></div>
+        <div class="result-grid">
+          <div class="metric">
+            <span class="label">صفحات يومياً</span>
+            <span id="resRevDailyPages" class="val">0</span>
+          </div>
+          <div class="metric">
+            <span class="label">أجزاء يومياً</span>
+            <span id="resRevDailyJuz" class="val">0</span>
+          </div>
+          <div class="metric">
+            <span class="label">آيات يومياً (تقديري)</span>
+            <span id="resRevDailyAyahs" class="val">0</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- السجل المحفوظ -->
+    <section class="card" aria-label="السجل المحفوظ">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <h2 class="card-title" style="margin:0;">السجل المحفوظ</h2>
+        <button id="clearSavedBtn" class="btn-del" type="button">مسح الكل</button>
+      </div>
+      <ul id="savedList" class="saved-list"></ul>
+      <div id="savedEmpty" class="empty-state">لا توجد حسابات محفوظة بعد.</div>
+    </section>
+  </main>
+
+  <script>
+    const TOTAL_PAGES = 604;
+    const TOTAL_AYAHS = 6236;
+
+    const SURAHS = [
+    { n: 1, name: "الفاتحة", ayahs: 7, startPage: 1, endPage: 1 },
+    { n: 2, name: "البقرة", ayahs: 286, startPage: 2, endPage: 49 },
+    { n: 3, name: "آل عمران", ayahs: 200, startPage: 50, endPage: 76 },
+    { n: 4, name: "النساء", ayahs: 176, startPage: 77, endPage: 106 },
+    { n: 5, name: "المائدة", ayahs: 120, startPage: 106, endPage: 127 },
+    { n: 6, name: "الأنعام", ayahs: 165, startPage: 128, endPage: 150 },
+    { n: 7, name: "الأعراف", ayahs: 206, startPage: 151, endPage: 176 },
+    { n: 8, name: "الأنفال", ayahs: 75, startPage: 177, endPage: 186 },
+    { n: 9, name: "التوبة", ayahs: 129, startPage: 187, endPage: 207 },
+    { n: 10, name: "يونس", ayahs: 109, startPage: 208, endPage: 221 },
+    { n: 11, name: "هود", ayahs: 123, startPage: 221, endPage: 235 },
+    { n: 12, name: "يوسف", ayahs: 111, startPage: 235, endPage: 248 },
+    { n: 13, name: "الرعد", ayahs: 43, startPage: 249, endPage: 255 },
+    { n: 14, name: "إبراهيم", ayahs: 52, startPage: 255, endPage: 261 },
+    { n: 15, name: "الحجر", ayahs: 99, startPage: 262, endPage: 267 },
+    { n: 16, name: "النحل", ayahs: 128, startPage: 267, endPage: 281 },
+    { n: 17, name: "الإسراء", ayahs: 111, startPage: 282, endPage: 293 },
+    { n: 18, name: "الكهف", ayahs: 110, startPage: 293, endPage: 304 },
+    { n: 19, name: "مريم", ayahs: 98, startPage: 305, endPage: 312 },
+    { n: 20, name: "طه", ayahs: 135, startPage: 312, endPage: 321 },
+    { n: 21, name: "الأنبياء", ayahs: 112, startPage: 322, endPage: 331 },
+    { n: 22, name: "الحج", ayahs: 78, startPage: 332, endPage: 341 },
+    { n: 23, name: "المؤمنون", ayahs: 118, startPage: 342, endPage: 349 },
+    { n: 24, name: "النور", ayahs: 64, startPage: 350, endPage: 359 },
+    { n: 25, name: "الفرقان", ayahs: 77, startPage: 359, endPage: 366 },
+    { n: 26, name: "الشعراء", ayahs: 227, startPage: 367, endPage: 376 },
+    { n: 27, name: "النمل", ayahs: 93, startPage: 377, endPage: 385 },
+    { n: 28, name: "القصص", ayahs: 88, startPage: 385, endPage: 396 },
+    { n: 29, name: "العنكبوت", ayahs: 69, startPage: 396, endPage: 404 },
+    { n: 30, name: "الروم", ayahs: 60, startPage: 404, endPage: 410 },
+    { n: 31, name: "لقمان", ayahs: 34, startPage: 411, endPage: 414 },
+    { n: 32, name: "السجدة", ayahs: 30, startPage: 415, endPage: 417 },
+    { n: 33, name: "الأحزاب", ayahs: 73, startPage: 418, endPage: 427 },
+    { n: 34, name: "سبأ", ayahs: 54, startPage: 428, endPage: 434 },
+    { n: 35, name: "فاطر", ayahs: 45, startPage: 434, endPage: 440 },
+    { n: 36, name: "يس", ayahs: 83, startPage: 440, endPage: 445 },
+    { n: 37, name: "الصافات", ayahs: 182, startPage: 446, endPage: 452 },
+    { n: 38, name: "ص", ayahs: 88, startPage: 453, endPage: 458 },
+    { n: 39, name: "الزمر", ayahs: 75, startPage: 458, endPage: 467 },
+    { n: 40, name: "غافر", ayahs: 85, startPage: 467, endPage: 476 },
+    { n: 41, name: "فصلت", ayahs: 54, startPage: 477, endPage: 482 },
+    { n: 42, name: "الشورى", ayahs: 53, startPage: 483, endPage: 489 },
+    { n: 43, name: "الزخرف", ayahs: 89, startPage: 489, endPage: 495 },
+    { n: 44, name: "الدخان", ayahs: 59, startPage: 496, endPage: 498 },
+    { n: 45, name: "الجاثية", ayahs: 37, startPage: 499, endPage: 502 },
+    { n: 46, name: "الأحقاف", ayahs: 35, startPage: 502, endPage: 506 },
+    { n: 47, name: "محمد", ayahs: 38, startPage: 507, endPage: 510 },
+    { n: 48, name: "الفتح", ayahs: 29, startPage: 511, endPage: 515 },
+    { n: 49, name: "الحجرات", ayahs: 18, startPage: 515, endPage: 517 },
+    { n: 50, name: "ق", ayahs: 45, startPage: 518, endPage: 520 },
+    { n: 51, name: "الذاريات", ayahs: 60, startPage: 520, endPage: 523 },
+    { n: 52, name: "الطور", ayahs: 49, startPage: 523, endPage: 525 },
+    { n: 53, name: "النجم", ayahs: 62, startPage: 526, endPage: 528 },
+    { n: 54, name: "القمر", ayahs: 55, startPage: 528, endPage: 531 },
+    { n: 55, name: "الرحمن", ayahs: 78, startPage: 531, endPage: 534 },
+    { n: 56, name: "الواقعة", ayahs: 96, startPage: 534, endPage: 537 },
+    { n: 57, name: "الحديد", ayahs: 29, startPage: 537, endPage: 541 },
+    { n: 58, name: "المجادلة", ayahs: 22, startPage: 542, endPage: 545 },
+    { n: 59, name: "الحشر", ayahs: 24, startPage: 545, endPage: 549 },
+    { n: 60, name: "الممتحنة", ayahs: 13, startPage: 549, endPage: 551 },
+    { n: 61, name: "الصف", ayahs: 14, startPage: 551, endPage: 552 },
+    { n: 62, name: "الجمعة", ayahs: 11, startPage: 553, endPage: 554 },
+    { n: 63, name: "المنافقون", ayahs: 11, startPage: 554, endPage: 555 },
+    { n: 64, name: "التغابن", ayahs: 18, startPage: 556, endPage: 557 },
+    { n: 65, name: "الطلاق", ayahs: 12, startPage: 558, endPage: 559 },
+    { n: 66, name: "التحريم", ayahs: 12, startPage: 560, endPage: 561 },
+    { n: 67, name: "الملك", ayahs: 30, startPage: 562, endPage: 564 },
+    { n: 68, name: "القلم", ayahs: 52, startPage: 564, endPage: 566 },
+    { n: 69, name: "الحاقة", ayahs: 52, startPage: 566, endPage: 568 },
+    { n: 70, name: "المعارج", ayahs: 44, startPage: 568, endPage: 570 },
+    { n: 71, name: "نوح", ayahs: 28, startPage: 570, endPage: 571 },
+    { n: 72, name: "الجن", ayahs: 28, startPage: 572, endPage: 573 },
+    { n: 73, name: "المزمل", ayahs: 20, startPage: 574, endPage: 575 },
+    { n: 74, name: "المدثر", ayahs: 56, startPage: 575, endPage: 577 },
+    { n: 75, name: "القيامة", ayahs: 40, startPage: 577, endPage: 578 },
+    { n: 76, name: "الإنسان", ayahs: 31, startPage: 578, endPage: 580 },
+    { n: 77, name: "المرسلات", ayahs: 50, startPage: 580, endPage: 581 },
+    { n: 78, name: "النبأ", ayahs: 40, startPage: 582, endPage: 583 },
+    { n: 79, name: "النازعات", ayahs: 46, startPage: 583, endPage: 584 },
+    { n: 80, name: "عبس", ayahs: 42, startPage: 585, endPage: 585 },
+    { n: 81, name: "التكوير", ayahs: 29, startPage: 586, endPage: 586 },
+    { n: 82, name: "الإنفطار", ayahs: 19, startPage: 587, endPage: 587 },
+    { n: 83, name: "المطففين", ayahs: 36, startPage: 587, endPage: 589 },
+    { n: 84, name: "الإنشقاق", ayahs: 25, startPage: 589, endPage: 589 },
+    { n: 85, name: "البروج", ayahs: 22, startPage: 590, endPage: 590 },
+    { n: 86, name: "الطارق", ayahs: 17, startPage: 591, endPage: 591 },
+    { n: 87, name: "الأعلى", ayahs: 19, startPage: 591, endPage: 592 },
+    { n: 88, name: "الغاشية", ayahs: 26, startPage: 592, endPage: 592 },
+    { n: 89, name: "الفجر", ayahs: 30, startPage: 593, endPage: 594 },
+    { n: 90, name: "البلد", ayahs: 20, startPage: 594, endPage: 594 },
+    { n: 91, name: "الشمس", ayahs: 15, startPage: 595, endPage: 595 },
+    { n: 92, name: "الليل", ayahs: 21, startPage: 595, endPage: 596 },
+    { n: 93, name: "الضحى", ayahs: 11, startPage: 596, endPage: 596 },
+    { n: 94, name: "الشرح", ayahs: 8, startPage: 596, endPage: 596 },
+    { n: 95, name: "التين", ayahs: 8, startPage: 597, endPage: 597 },
+    { n: 96, name: "العلق", ayahs: 19, startPage: 597, endPage: 597 },
+    { n: 97, name: "القدر", ayahs: 5, startPage: 598, endPage: 598 },
+    { n: 98, name: "البينة", ayahs: 8, startPage: 598, endPage: 599 },
+    { n: 99, name: "الزلزلة", ayahs: 8, startPage: 599, endPage: 599 },
+    { n: 100, name: "العاديات", ayahs: 11, startPage: 599, endPage: 600 },
+    { n: 101, name: "القارعة", ayahs: 11, startPage: 600, endPage: 600 },
+    { n: 102, name: "التكاثر", ayahs: 8, startPage: 600, endPage: 600 },
+    { n: 103, name: "العصر", ayahs: 3, startPage: 601, endPage: 601 },
+    { n: 104, name: "الهمزة", ayahs: 9, startPage: 601, endPage: 601 },
+    { n: 105, name: "الفيل", ayahs: 5, startPage: 601, endPage: 601 },
+    { n: 106, name: "قريش", ayahs: 4, startPage: 602, endPage: 602 },
+    { n: 107, name: "الماعون", ayahs: 7, startPage: 602, endPage: 602 },
+    { n: 108, name: "الكوثر", ayahs: 3, startPage: 602, endPage: 602 },
+    { n: 109, name: "الكافرون", ayahs: 6, startPage: 603, endPage: 603 },
+    { n: 110, name: "النصر", ayahs: 3, startPage: 603, endPage: 603 },
+    { n: 111, name: "المسد", ayahs: 5, startPage: 603, endPage: 603 },
+    { n: 112, name: "الإخلاص", ayahs: 4, startPage: 604, endPage: 604 },
+    { n: 113, name: "الفلق", ayahs: 5, startPage: 604, endPage: 604 },
+    { n: 114, name: "الناس", ayahs: 6, startPage: 604, endPage: 604 }
+  ];
+
+    // --- التبويب ---
+    const tabReverseRange = document.getElementById("tabReverseRange");
+    const tabPagesSum = document.getElementById("tabPagesSum");
+    const tabReverseWird = document.getElementById("tabReverseWird");
+    const secReverseRange = document.getElementById("secReverseRange");
+    const secPagesSum = document.getElementById("secPagesSum");
+    const secReverseWird = document.getElementById("secReverseWird");
+
+    function setTab(mode) {
+      tabReverseRange.classList.toggle("active", mode === "rev");
+      tabPagesSum.classList.toggle("active", mode === "pages");
+      tabReverseWird.classList.toggle("active", mode === "wird");
+      secReverseRange.hidden = mode !== "rev";
+      secPagesSum.hidden = mode !== "pages";
+      secReverseWird.hidden = mode !== "wird";
+    }
+
+    tabReverseRange.addEventListener("click", () => setTab("rev"));
+    tabPagesSum.addEventListener("click", () => setTab("pages"));
+    tabReverseWird.addEventListener("click", () => setTab("wird"));
+
+    // --- تعبئة قوائم السور بترتيب عكسي (من الناس 114 إلى الفاتحة 1) ---
+    const fromSurahRevEl = document.getElementById("fromSurahRev");
+    const toSurahRevEl = document.getElementById("toSurahRev");
+    const fromAyahRevEl = document.getElementById("fromAyahRev");
+    const toAyahRevEl = document.getElementById("toAyahRev");
+    const fromAyahRevLabel = document.getElementById("fromAyahRevLabel");
+    const toAyahRevLabel = document.getElementById("toAyahRevLabel");
+    const revStartSurahEl = document.getElementById("revStartSurah");
+
+    const reversedSurahs = [...SURAHS].reverse();
+    reversedSurahs.forEach((s) => {
+      const o1 = document.createElement("option");
+      o1.value = s.n;
+      o1.textContent = `${s.n}. ${s.name} (${s.ayahs} آية)`;
+      fromSurahRevEl.appendChild(o1);
+
+      const o2 = document.createElement("option");
+      o2.value = s.n;
+      o2.textContent = `${s.n}. ${s.name} (${s.ayahs} آية)`;
+      toSurahRevEl.appendChild(o2);
+
+      const o3 = document.createElement("option");
+      o3.value = s.n;
+      o3.textContent = `${s.n}. ${s.name} (ص ${s.startPage}–${s.endPage})`;
+      revStartSurahEl.appendChild(o3);
+    });
+
+    // الافتراضي العكسي: من سورة الناس (114) إلى سورة الفاتحة (1)
+    fromSurahRevEl.value = "114";
+    toSurahRevEl.value = "1";
+    revStartSurahEl.value = "114";
+
+    function syncRevAyahBounds() {
+      const sFrom = SURAHS[Number(fromSurahRevEl.value) - 1];
+      const sTo = SURAHS[Number(toSurahRevEl.value) - 1];
+      fromAyahRevEl.max = sFrom.ayahs;
+      toAyahRevEl.max = sTo.ayahs;
+      fromAyahRevLabel.textContent = `من آية (1 – ${sFrom.ayahs})`;
+      toAyahRevLabel.textContent = `إلى آية (1 – ${sTo.ayahs})`;
+      if (Number(fromAyahRevEl.value) > sFrom.ayahs) fromAyahRevEl.value = sFrom.ayahs;
+      if (Number(toAyahRevEl.value) > sTo.ayahs) toAyahRevEl.value = sTo.ayahs;
+    }
+
+    fromSurahRevEl.addEventListener("change", syncRevAyahBounds);
+    toSurahRevEl.addEventListener("change", syncRevAyahBounds);
+    syncRevAyahBounds();
+
+    function estimateAyahPage(surah, ayah) {
+      const ratio = Math.min(1, Math.max(0, (ayah - 1) / Math.max(1, surah.ayahs)));
+      const p = Math.round(surah.startPage + ratio * (surah.endPage - surah.startPage));
+      return Math.min(surah.endPage, Math.max(surah.startPage, p));
+    }
+
+    function pageToJuz(page) {
+      return Math.min(30, Math.max(1, Math.ceil(page / (TOTAL_PAGES / 30))));
+    }
+
+    function computeReverseRange(nStart, aStart, nEnd, aEnd) {
+      const sStart = SURAHS[nStart - 1];
+      const sEnd = SURAHS[nEnd - 1];
+
+      if (!Number.isInteger(aStart) || !Number.isInteger(aEnd) || aStart < 1 || aStart > sStart.ayahs || aEnd < 1 || aEnd > sEnd.ayahs) {
+        throw new Error("رقم الآية خارج حدود السورة المختارة.");
+      }
+
+      if (nStart < nEnd || (nStart === nEnd && aStart > aEnd)) {
+        throw new Error("في الحساب العكسي (من الناس إلى الفاتحة)، يجب أن تكون السورة الأولى أعلى رقماً أو مساوية للثانية، وفي نفس السورة تكون الآية الأولى أصغر أو تساوي الثانية.");
+      }
+
+      let totalAyahs = 0;
+      const allPagesSet = new Set();
+      const perSurahDetails = [];
+
+      for (let surahNum = nStart; surahNum >= nEnd; surahNum--) {
+        const s = SURAHS[surahNum - 1];
+        const firstAyah = (surahNum === nStart) ? aStart : 1;
+        const lastAyah = (surahNum === nEnd) ? aEnd : s.ayahs;
+
+        const ayahsInSurah = lastAyah - firstAyah + 1;
+        totalAyahs += ayahsInSurah;
+
+        const pFrom = estimateAyahPage(s, firstAyah);
+        const pTo = estimateAyahPage(s, lastAyah);
+        const minP = Math.min(pFrom, pTo);
+        const maxP = Math.max(pFrom, pTo);
+
+        const newlyAddedPages = [];
+        for (let p = minP; p <= maxP; p++) {
+          if (!allPagesSet.has(p)) {
+            allPagesSet.add(p);
+            newlyAddedPages.push(p);
+          }
+        }
+
+        perSurahDetails.push({
+          n: s.n,
+          name: s.name,
+          firstAyah,
+          lastAyah,
+          ayahs: ayahsInSurah,
+          minP,
+          maxP,
+          addedPages: newlyAddedPages.length
+        });
+      }
+
+      const uniquePagesCount = allPagesSet.size;
+      const juzList = [...allPagesSet].map(pageToJuz);
+      const minJuz = Math.min(...juzList);
+      const maxJuz = Math.max(...juzList);
+
+      return {
+        sStart,
+        sEnd,
+        aStart,
+        aEnd,
+        totalAyahs,
+        uniquePagesCount,
+        surahCount: perSurahDetails.length,
+        juzLabel: minJuz === maxJuz ? `الجزء ${minJuz}` : `الأجزاء ${minJuz}–${maxJuz}`,
+        perSurahDetails
+      };
+    }
+
+    const revError = document.getElementById("revError");
+    const revResult = document.getElementById("revResult");
+    let lastRevSummary = null;
+
+    function runReverseCalculation() {
+      revError.hidden = true;
+      revResult.hidden = true;
+      try {
+        const n1 = Number(fromSurahRevEl.value);
+        const a1 = Number(fromAyahRevEl.value);
+        const n2 = Number(toSurahRevEl.value);
+        const a2 = Number(toAyahRevEl.value);
+
+        const res = computeReverseRange(n1, a1, n2, a2);
+        const summary = `عكسياً من ${res.sStart.name} (${res.aStart}) إلى ${res.sEnd.name} (${res.aEnd}): ${res.totalAyahs} آية و${res.uniquePagesCount} صفحة فعلية عبر ${res.surahCount} سورة.`;
+
+        document.getElementById("revSummary").textContent = summary;
+        document.getElementById("resRevAyahs").textContent = String(res.totalAyahs);
+        document.getElementById("resRevPages").textContent = String(res.uniquePagesCount);
+        document.getElementById("resRevSurahs").textContent = String(res.surahCount);
+        document.getElementById("resRevJuz").textContent = res.juzLabel;
+
+        const breakdownEl = document.getElementById("revBreakdown");
+        const shownDetails = res.perSurahDetails.slice(0, 12);
+        const formulaParts = shownDetails.map((d) => `${d.name}: +${d.addedPages}`);
+        const formulaText = formulaParts.length > 0
+          ? `الإضافة الفعلية للصفحات الفريدة: ${formulaParts.join(" ")}${res.perSurahDetails.length > 12 ? " ..." : ""} = ${res.uniquePagesCount} صفحة`
+          : "";
+
+        const itemsHtml = shownDetails
+          .map((d) => {
+            const pageSpan = d.minP === d.maxP ? `ص ${d.minP}` : `ص ${d.minP}–${d.maxP}`;
+            return `<li><strong>${d.name}</strong> (آية ${d.firstAyah}–${d.lastAyah}، ${d.ayahs} آية): نطاقها ${pageSpan} — أضافت <strong>${d.addedPages} صفحة</strong> جديدة</li>`;
+          })
+          .join("");
+
+        const extraItems = res.perSurahDetails.length > 12
+          ? `<li>... و${res.perSurahDetails.length - 12} سورة إضافية ضمن نفس النطاق دون تكرار للصفحات.</li>`
+          : "";
+
+        breakdownEl.innerHTML = `
+          <div><strong>تفصيل الصفحات حسب السور (دون تكرار الصفحات المشتركة):</strong></div>
+          <div class="sum-formula">${formulaText}</div>
+          <ul>${itemsHtml}${extraItems}</ul>
+        `;
+
+        revResult.hidden = false;
+        lastRevSummary = summary;
+      } catch (err) {
+        revError.textContent = err.message;
+        revError.hidden = false;
+      }
+    }
+
+    document.getElementById("calcRevBtn").addEventListener("click", runReverseCalculation);
+
+    document.getElementById("presetNasMulkBtn").addEventListener("click", () => {
+      fromSurahRevEl.value = "114";
+      toSurahRevEl.value = "67";
+      syncRevAyahBounds();
+      fromAyahRevEl.value = "1";
+      toAyahRevEl.value = "30";
+      runReverseCalculation();
+    });
+
+    document.getElementById("presetRumAnkabutBtn").addEventListener("click", () => {
+      fromSurahRevEl.value = "30";
+      toSurahRevEl.value = "29";
+      syncRevAyahBounds();
+      fromAyahRevEl.value = "33";
+      toAyahRevEl.value = "67";
+      runReverseCalculation();
+    });
+
+    // --- 2) حساب نطاق الصفحات ---
+    document.getElementById("calcPagesSumBtn").addEventListener("click", () => {
+      const errEl = document.getElementById("pagesSumError");
+      const resBox = document.getElementById("pagesSumResult");
+      errEl.hidden = true;
+      resBox.hidden = true;
+
+      const p1 = Number(document.getElementById("pageStartInput").value);
+      const p2 = Number(document.getElementById("pageEndInput").value);
+
+      if (!Number.isInteger(p1) || !Number.isInteger(p2) || p1 < 1 || p2 > TOTAL_PAGES || p1 > p2) {
+        errEl.textContent = "أدخل أرقام صفحات صحيحة من 1 إلى 604 بحيث تكون البداية أصغر أو تساوي النهاية.";
+        errEl.hidden = false;
+        return;
+      }
+
+      const count = p2 - p1 + 1;
+      const juzApprox = (count / (TOTAL_PAGES / 30)).toFixed(2);
+      const ayahsApprox = Math.round((count / TOTAL_PAGES) * TOTAL_AYAHS);
+
+      document.getElementById("pagesSumSummary").textContent = `النطاق من الصفحة ${p1} إلى الصفحة ${p2} يساوي ${count} صفحة.`;
+      document.getElementById("resSumPages").textContent = String(count);
+      document.getElementById("resSumJuz").textContent = String(juzApprox);
+      document.getElementById("resSumAyahs").textContent = String(ayahsApprox);
+      resBox.hidden = false;
+    });
+
+    // --- 3) ورد الختمة العكسي (من الناس نحو الفاتحة) ---
+    document.getElementById("calcRevWirdBtn").addEventListener("click", () => {
+      const errEl = document.getElementById("revWirdError");
+      const resBox = document.getElementById("revWirdResult");
+      errEl.hidden = true;
+      resBox.hidden = true;
+
+      const days = Number(document.getElementById("revDaysInput").value);
+      const startSurahNum = Number(revStartSurahEl.value);
+
+      if (!Number.isInteger(days) || days < 1) {
+        errEl.textContent = "أدخل عدد أيام صحيح (1 فأكثر).";
+        errEl.hidden = false;
+        return;
+      }
+
+      const startSurah = SURAHS[startSurahNum - 1];
+      const endSurah = SURAHS[0]; // الفاتحة
+      const revPlan = computeReverseRange(startSurah.n, 1, endSurah.n, endSurah.ayahs);
+
+      const dailyPages = Math.ceil(revPlan.uniquePagesCount / days);
+      const dailyJuz = (dailyPages / (TOTAL_PAGES / 30)).toFixed(2);
+      const dailyAyahs = Math.ceil(revPlan.totalAyahs / days);
+
+      document.getElementById("revWirdSummary").textContent = `للختم العكسي بدءاً من ${startSurah.name} حتى الفاتحة (${revPlan.uniquePagesCount} صفحة فعلية / ${revPlan.totalAyahs} آية) خلال ${days} يوماً: يلزم ${dailyPages} صفحة يومياً تقريباً.`;
+      document.getElementById("resRevDailyPages").textContent = String(dailyPages);
+      document.getElementById("resRevDailyJuz").textContent = String(dailyJuz);
+      document.getElementById("resRevDailyAyahs").textContent = String(dailyAyahs);
+      resBox.hidden = false;
+    });
+
+    // --- السجل المحفوظ ---
+    const SAVED_KEY = "quran_reverse_calc_saved_v7";
+    let savedItems = [];
+    try {
+      savedItems = JSON.parse(localStorage.getItem(SAVED_KEY) || "[]");
+    } catch {
+      savedItems = [];
+    }
+
+    const savedListEl = document.getElementById("savedList");
+    const savedEmptyEl = document.getElementById("savedEmpty");
+
+    function persistSaved() {
+      try {
+        localStorage.setItem(SAVED_KEY, JSON.stringify(savedItems.slice(0, 30)));
+      } catch {}
+    }
+
+    function renderSaved() {
+      savedListEl.innerHTML = "";
+      savedEmptyEl.hidden = savedItems.length > 0;
+      savedItems.forEach((entry) => {
+        const li = document.createElement("li");
+        li.className = "saved-item";
+
+        const span = document.createElement("span");
+        span.textContent = entry.text;
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn-del";
+        delBtn.textContent = "حذف";
+        delBtn.addEventListener("click", () => {
+          savedItems = savedItems.filter((x) => x.id !== entry.id);
+          persistSaved();
+          renderSaved();
+        });
+
+        li.append(span, delBtn);
+        savedListEl.appendChild(li);
+      });
+    }
+
+    document.getElementById("saveRevBtn").addEventListener("click", () => {
+      if (!lastRevSummary) runReverseCalculation();
+      if (!lastRevSummary) return;
+      savedItems.unshift({
+        id: String(Date.now()) + Math.random().toString(16).slice(2),
+        text: lastRevSummary
+      });
+      persistSaved();
+      renderSaved();
+    });
+
+    document.getElementById("clearSavedBtn").addEventListener("click", () => {
+      savedItems = [];
+      persistSaved();
+      renderSaved();
+    });
+
+    // --- حالة الاتصال وتثبيت PWA ---
+    const netStatus = document.getElementById("netStatus");
+    const installBtn = document.getElementById("installBtn");
+    const iosHint = document.getElementById("iosHint");
+    let deferredPrompt = null;
+
+    function updateNet() {
+      const online = navigator.onLine;
+      netStatus.textContent = online ? "متصل" : "بدون اتصال";
+      netStatus.classList.toggle("offline", !online);
+    }
+
+    window.addEventListener("online", updateNet);
+    window.addEventListener("offline", updateNet);
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.hidden = false;
+    });
+
+    installBtn.addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBtn.hidden = true;
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredPrompt = null;
+      installBtn.hidden = true;
+    });
+
+    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+    if (isIos && !isStandalone) iosHint.hidden = false;
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+      });
+    }
+
+    updateNet();
+    runReverseCalculation();
+    renderSaved();
+  </script>
+</body>
+</html>
